@@ -7,10 +7,18 @@
 #include <esp_adc/adc_cali.h>
 #include <esp_adc/adc_cali_scheme.h>
 #include <esp_check.h>
+#include <esp_idf_version.h>
 #define ADC_EN_GPIO     GPIO_NUM_14          // enable pin (output)
 #define BAT_ADC_UNIT    ADC_UNIT_1
 #define BAT_ADC_CHANNEL ADC_CHANNEL_6        // GPIO34
-#define BAT_ADC_ATTEN   ADC_ATTEN_DB_12      // see note below re: DB_11 vs DB_12
+// ADC_ATTEN_DB_12 was added in IDF 5.0.5 / 5.1.3 (DB_11 deprecated, then removed in 6.0).
+// Both have the same value (3); use whichever name this IDF provides.
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 1, 3) || \
+    (ESP_IDF_VERSION_MAJOR == 5 && ESP_IDF_VERSION_MINOR == 0 && ESP_IDF_VERSION_PATCH >= 5)
+#define BAT_ADC_ATTEN   ADC_ATTEN_DB_12
+#else
+#define BAT_ADC_ATTEN   ADC_ATTEN_DB_11
+#endif
 // Resting-voltage -> percentage points for a single LiPo cell.
 // Approximate; based on typical discharge curves. Descending by mV.
 typedef struct { int mv; int pct; } batt_point_t;
